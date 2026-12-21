@@ -28,20 +28,21 @@ function heading(title,width,extra=''){
   const start=title.length*15.3+18;
   return text(0,0,title,21,{font:mono,weight:700,spacing:2.7})+
     line(start,-7,width-(extra?extra.length*11.4+16:0),-7,1.3)+
-    (extra?text(width,-1,extra,18,{font:mono,anchor:'end',fill:dim}):'');
+    (extra?text(width,-1,extra,20,{font:mono,anchor:'end',fill:dim}):'');
 }
 function links(config,w){
   const rows=(config.links||[]).slice(0,4);
   return heading('LINKS',w,rows.length?String(rows.length).padStart(2,'0'):'')+rows.map((l,i)=>{
     const y=52+i*42;
     return text(0,y,l.label,27,{font:serif,italic:true,spacing:-.6})+
-      text(w-30,y-4,l.value,14,{anchor:'end',font:mono,fill:dim,spacing:.5})+
+      text(w-30,y-4,l.value,17,{anchor:'end',font:mono,fill:dim,spacing:.5})+
       '<path d="M'+(w-18)+' '+y+'l12-12m-11 0h11v11" stroke="'+black+'" stroke-width="1.6" fill="none"/>'+
       line(0,y+14,w,y+14,1,'#d9d4cb');
   }).join('');
 }
 function stack(config,w) {
-  return heading('STACK',w)+config.stack.map((row,i)=>text(0,49+i*39,row,fit(row,26,w),{spacing:-.25})).join('');
+  const size=Math.min(...config.stack.map(row=>fit(row,26,w)));
+  return heading('STACK',w)+config.stack.map((row,i)=>text(0,49+i*39,row,size,{font:serif,spacing:-.45})).join('');
 }
 function projects(config,state,w) {
   const list=((state.projects&&state.projects.length)?state.projects:config.projects).slice(0,3);
@@ -64,22 +65,14 @@ function activity(a,w){
 function record(){
   let grooves='';
   for(let i=24;i<54;i+=3.8)grooves+='<circle r="'+i+'" fill="none" stroke="#52504c" stroke-width=".92"/>';
-  return '<g transform="translate(57 91)"><circle r="55"/>'+grooves+
+  return '<g transform="translate(57 91)"><g class="spin"><circle r="55"/>'+grooves+
     '<path d="M-47 -23 A52 52 0 0 1 -19 -48 L-9 -22 A24 24 0 0 0 -21 -10Z M47 23 A52 52 0 0 1 19 48 L9 22 A24 24 0 0 0 21 10Z" fill="#ffffff" opacity=".14"/>'+
-    '<circle r="19.8" fill="#f3efe8"/>'+star(0,0,13)+'<circle r="2" fill="#f3efe8"/></g>';
+    '<circle r="19.8" fill="#f3efe8"/>'+star(0,0,13)+'<circle cx="9" cy="-7" r="1.8" fill="#121110"/><circle r="2" fill="#f3efe8"/></g></g>';
 }
 function music(song,w){
   const rows=wrapTitle(song.title,(w-128)/24.5);
-  return heading('ON REPEAT',w,'YANDEX MUSIC')+record()+rows.map((s,i)=>text(132,(rows.length===2?64:80)+i*31,s,fit(s,25,w-132),{weight:600,spacing:-.55})).join('')+
+  return heading('NOW PLAYING',w,'YANDEX MUSIC')+record()+rows.map((s,i)=>text(132,(rows.length===2?64:80)+i*31,s,fit(s,25,w-132),{weight:600,spacing:-.55})).join('')+
     text(132,rows.length===2?133:119,short(song.artist,(w-132)/23),23,{fill:dim});
-}
-function contact(config,w){
-  const handle = config.telegram.split('/').filter(Boolean).at(-1);
-  const label=handle?'@'+handle:'Telegram';
-  return heading('CONTACT',w)+
-  '<g transform="translate(0 41)"><path d="M1 14 35 1Q38 -1 37 4L31 32Q30 36 26 33L15 25 10 30 9 21 29 6 6 19 1 17Q-2 16 1 14Z"/></g>'+
-  text(53,70,label,fit(label,35,w-111),{font:serif,italic:true,spacing:-.5})+
-  (handle?'<path d="M'+(w-31)+' 68l24-24m-23 0h23v23" stroke="#141414" stroke-width="2.7" fill="none"/>':'');
 }
 export function design(c,state,mobile=false) {
   const song=state.track||c.music;
@@ -93,17 +86,17 @@ export function design(c,state,mobile=false) {
     group('stack',42,505,stack(c,418),1.32),
     group('projects',42,780,projects(c,state,440),1.25),
     group('activity',42,920,activity(state.activity,440),1.25),
-    group('music',42,1120,music(song,440),1.25),
-    group('contact',42,1340,contact(c,440),1.25)
+    group('music',42,1120,music(song,440),1.25)
   ]:[
     group('links',45,263,links(c,383),1.04),
     group('stack',45,455,stack(c,383)),
     group('projects',45,672,projects(c,state,450)),
     group('activity',45,811,activity(state.activity,465)),
-    group('music',45,1006,music(song,490)),
-    group('contact',45,1221,contact(c,480))
+    group('music',45,1006,music(song,490))
   ];
   return '<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" role="img" width="'+width+'" height="'+height+'" viewBox="0 0 '+width+' '+height+'" fill="'+black+'">\n'+
     '<title>shidot3m</title>\n<desc>'+esc(c.stack.join(' · ')+' · '+song.artist+' — '+song.title)+'</desc>\n'+
-    '<rect width="100%" height="100%" fill="#f4f0e9"/>\n'+illustration+'\n'+content.join('\n')+'\n</svg>\n';
+    '<rect width="100%" height="100%" fill="#f4f0e9"/>\n'+
+    '<style>@keyframes shido-spin{to{transform:rotate(360deg)}}.spin{transform-origin:0 0;animation:shido-spin 7s linear infinite}@media (prefers-reduced-motion:reduce){.spin{animation:none}}</style>\n'+
+    illustration+'\n'+content.join('\n')+'\n</svg>\n';
 }

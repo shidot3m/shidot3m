@@ -1,4 +1,5 @@
 import {readFileSync,writeFileSync,existsSync} from 'node:fs';
+import {createHash} from 'node:crypto';
 import {fileURLToPath} from 'node:url';
 import {design} from './design.mjs';
 import {update} from './data.mjs';
@@ -26,7 +27,8 @@ const {state,failures}=process.argv.includes('--refresh')?await update(old, proc
 const desktop=design(cfg,state);
 const mobile=design(cfg,state,true);
 const alt=['shidot3m',cfg.stack.join(', '),cfg.telegram?'Telegram':''].filter(Boolean).join(' — ').replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
-const banner='<picture>\n  <source media="(max-width: 700px)" srcset="./profile/mobile.svg">\n  <img src="./profile/cover.svg" width="100%" alt="'+alt+'">\n</picture>';
+const version=createHash('sha1').update(desktop+mobile).digest('hex').slice(0,8);
+const banner='<picture>\n  <source media="(max-width: 700px)" srcset="./profile/mobile.svg?v='+version+'">\n  <img src="./profile/cover.svg?v='+version+'" width="100%" alt="'+alt+'">\n</picture>';
 const header=cfg.telegram?'<a href="'+cfg.telegram+'">\n'+banner+'\n</a>':banner;
 const projectNames=state.projects&&state.projects.length?state.projects:cfg.projects;
 const links=projectNames.map(name=>{if(!/^[A-Za-z0-9_.-]+$/.test(name))throw new Error('Invalid repository name');return '['+name+'](https://github.com/shidot3m/'+name+')'});
