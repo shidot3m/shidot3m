@@ -1,5 +1,6 @@
 export function activityFromCalendar(calendar, now = new Date()) {
-  const end = now.toISOString().slice(0, 10);
+  const local = d => new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 10);
+  const end = local(now);
   const days = calendar.weeks.flatMap(w => w.contributionDays)
     .filter(d => d.date <= end).sort((a,b) => a.date.localeCompare(b.date));
   if (!Number.isSafeInteger(calendar.totalContributions) || calendar.totalContributions < 0 ||
@@ -16,7 +17,7 @@ export function activityFromCalendar(calendar, now = new Date()) {
     best = Math.max(best, current);
   }
   if (Date.parse(end) - last > 86400000) current = 0;
-  const asOf = new Date(now.getTime() - now.getTimezoneOffset() * 60000).toISOString().slice(0, 10);
+  const asOf = local(now);
   return {total: calendar.totalContributions, current, best, asOf, source:'github'};
 }
 

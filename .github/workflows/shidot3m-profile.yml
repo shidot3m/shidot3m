@@ -28,6 +28,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           LASTFM_USER: ${{ vars.LASTFM_USER }}
           LASTFM_API_KEY: ${{ secrets.LASTFM_API_KEY }}
+          TZ: Europe/Moscow
         run: node profile/build.mjs --refresh
       - name: Publish only changed files
         run: |

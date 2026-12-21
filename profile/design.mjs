@@ -51,17 +51,18 @@ function projects(config,state,w) {
   const list=((state.projects&&state.projects.length)?state.projects:config.projects).slice(0,3);
   const head=heading('PROJECTS',w);
   if(!list.length) return head;
-  const separators=Math.max(0,list.length-1);
-  const size=Math.min(47,Math.floor(w*.9/Math.max(1,list.reduce((sum,name)=>sum+estimate(name),0)+separators)*10)/10);
+  const ink=.84, separator=1.3;
+  const widths=list.map(name=>estimate(name)*ink);
+  const size=Math.min(47,Math.floor(w*.9/(widths.reduce((a,b)=>a+b,0)+Math.max(0,list.length-1)*separator)*10)/10);
   let x=0;
   return head+list.map((name,i)=>{
     let out=text(x,62,name,size,{font:serif,italic:true,spacing:-size*.028});
-    x+=estimate(name)*size;
+    x+=widths[i]*size;
     if(i<list.length-1) {
-      out+=star(x+size*.35,62-size*.32,size*.27);
-      x+=size;
-    } else if(!separators) {
-      out+=star(x+size*.38,62-size*.32,size*.27);
+      out+=star(x+size*separator/2,62-size*.27,size*.27);
+      x+=size*separator;
+    } else if(list.length===1) {
+      out+=star(x+size*.38,62-size*.27,size*.27);
     }
     return out;
   }).join('');
