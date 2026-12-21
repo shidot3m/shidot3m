@@ -23,7 +23,7 @@ if (apply && !cfg.telegram) {
 }
 if(cfg.telegram && !/^https:\/\/t\.me\/[a-zA-Z][a-zA-Z0-9_]{3,31}\/?$/.test(cfg.telegram)) throw new Error('Use https://t.me/username or an empty string');
 if(!Array.isArray(cfg.stack)||cfg.stack.length>4||!Array.isArray(cfg.projects)||cfg.projects.length<1||cfg.projects.length>3)throw new Error('Expected up to four stack rows and one to three projects');
-const {state,failures}=process.argv.includes('--refresh')?await update(old, process.env, fetch, cfg.excludeProjects||[]):{state:old,failures:[]};
+const {state,failures}=process.argv.includes('--refresh')?await update(old, process.env, fetch, cfg.excludeProjects||[], cfg.projects||[]):{state:old,failures:[]};
 const desktop=design(cfg,state);
 const mobile=design(cfg,state,true);
 const alt=['shidot3m',cfg.stack.join(', '),cfg.telegram?'Telegram':''].filter(Boolean).join(' — ').replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;').replace(/>/g,'&gt;');

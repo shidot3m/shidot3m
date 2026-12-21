@@ -59,13 +59,14 @@ export async function fetchProjects(owner, token, request = fetch, exclude = [])
   return nodes.filter(n => !n.isFork && n.name !== owner && !exclude.includes(n.name)).slice(0, 3).map(n => n.name);
 }
 
-export async function update(old, env=process.env, request=fetch, exclude=[]) {
+export async function update(old, env=process.env, request=fetch, exclude=[], pinned=[]) {
   const state = {...old};
   const failures = [];
   try {
     const owner = env.GITHUB_REPOSITORY_OWNER || 'shidot3m';
     state.activity = await fetchActivity(owner, env.GH_TOKEN, request);
-    state.projects = await fetchProjects(owner, env.GH_TOKEN, request, exclude);
+    const fetched = await fetchProjects(owner, env.GH_TOKEN, request, exclude);
+    state.projects = [...new Set([...pinned, ...fetched])].slice(0, 3);
   } catch { failures.push('GitHub'); }
   if (env.LASTFM_USER && env.LASTFM_API_KEY) {
     try { state.track = await fetchSong(env.LASTFM_USER,env.LASTFM_API_KEY,request); }

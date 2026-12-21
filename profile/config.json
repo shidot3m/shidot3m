@@ -10,7 +10,7 @@
     "Prompt Engineering · Agent Skills",
     "MCP · Agent Harnesses"
   ],
-  "projects": ["aniplayer"],
+  "projects": ["aniplayer", "filter4k"],
   "excludeProjects": ["tenselab"],
   "music": {
     "title": "sorry mom, i'm making breakcore xd",

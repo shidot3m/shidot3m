@@ -55,6 +55,10 @@ test('Independent sources keep the last valid data',async()=>{
   assert.equal(b.state.track.title,'a & b');
   assert.equal(b.state.activity.total,11);
 });
+test('Configured projects survive a GitHub refresh',async()=>{
+  const r=await update(state,{GH_TOKEN:'test'},async url=>String(url).includes('github.com')?reply(github):reply(lastfm),[],['filter4k']);
+  assert.deepEqual(r.state.projects,['filter4k','aniplayer']);
+});
 test('SVGs are self-contained and escaped, including external text',()=>{
   for(const mobile of [false,true]) {
     const art=design(config,{...state,track:{title:'a & b',artist:'<test>'}},mobile);
