@@ -83,6 +83,11 @@ function Publish($track, [bool]$refresh) {
     tar -xf $tar -C $tmp *>> $log
     if ($LASTEXITCODE -ne 0) { Log 'extract failed'; return $false }
 
+    # Keep the last published activity: the owner token sees private
+    # contributions, the CI token does not, so main can hold a lower count.
+    $published = git -C $repo show origin/widget:profile/state.json 2>> $log
+    if ($LASTEXITCODE -eq 0 -and $published) { [IO.File]::WriteAllLines("$tmp\profile\state.json", [string[]]$published) }
+
     Push-Location $tmp
     try {
       if ($track) { node profile/set-track.mjs $track.title $track.artist *>> $log }
