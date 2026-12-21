@@ -16,7 +16,8 @@ export function activityFromCalendar(calendar, now = new Date()) {
     best = Math.max(best, current);
   }
   if (Date.parse(end) - last > 86400000) current = 0;
-  return {total: calendar.totalContributions, current, best, asOf:days.at(-1).date, source:'github'};
+  const asOf = new Date(now.getTime() - now.getTimezoneOffset() * 60000).toISOString().slice(0, 10);
+  return {total: calendar.totalContributions, current, best, asOf, source:'github'};
 }
 
 export async function fetchActivity(owner, token, request = fetch, now = new Date()) {

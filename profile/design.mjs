@@ -51,15 +51,19 @@ function projects(config,state,w) {
   const list=((state.projects&&state.projects.length)?state.projects:config.projects).slice(0,3);
   const head=heading('PROJECTS',w);
   if(!list.length) return head;
-  if(list.length===1) {
-    const size=fit(list[0],47,w*.9);
-    return head+text(0,62,list[0],size,{font:serif,italic:true,spacing:-1.3})+star(estimate(list[0])*size+18,47,13);
-  }
-  const size=Math.min(...list.map(name=>fit(name,38,w*.78)),84/((list.length-1)*1.15+1.05));
-  const gap=size*1.15, first=18+size*.8;
+  const separators=Math.max(0,list.length-1);
+  const size=Math.min(47,Math.floor(w*.9/Math.max(1,list.reduce((sum,name)=>sum+estimate(name),0)+separators)*10)/10);
+  let x=0;
   return head+list.map((name,i)=>{
-    const y=first+i*gap;
-    return text(0,y,name,size,{font:serif,italic:true,spacing:-1})+star(estimate(name)*size+size*.38,y-size*.32,size*.27);
+    let out=text(x,62,name,size,{font:serif,italic:true,spacing:-size*.028});
+    x+=estimate(name)*size;
+    if(i<list.length-1) {
+      out+=star(x+size*.35,62-size*.32,size*.27);
+      x+=size;
+    } else if(!separators) {
+      out+=star(x+size*.38,62-size*.32,size*.27);
+    }
+    return out;
   }).join('');
 }
 function activity(a,w){
@@ -95,7 +99,7 @@ export function design(c,state,mobile=false) {
   const content=mobile?[
     group('links',42,250,links(c,418),1.24),
     group('stack',42,505,stack(c,418),1.32),
-    group('projects',42,766,projects(c,state,440),1.25),
+    group('projects',42,780,projects(c,state,440),1.25),
     group('activity',42,920,activity(state.activity,440),1.25),
     group('music',42,1120,music(song,440),1.25)
   ]:[
