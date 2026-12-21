@@ -1,0 +1,49 @@
+# Scheduled wrapper: refresh the ON REPEAT widget and publish changes.
+# Runs every 5 minutes via Task Scheduler while the user is logged on.
+# Remove the task with: schtasks /Delete /TN "shidot3m now playing" /F
+$ErrorActionPreference = 'Continue'
+$PushCooldownMinutes = 10
+$root = Split-Path -Parent $MyInvocation.MyCommand.Path
+$repo = Split-Path -Parent $root
+$log = Join-Path $env:TEMP 'shidot3m-now-playing.log'
+$lock = Join-Path $env:TEMP 'shidot3m-now-playing.lock'
+
+function Log([string]$m) { "$(Get-Date -Format 'yyyy-MM-dd HH:mm:ss') $m" | Out-File -FilePath $log -Append -Encoding utf8 }
+
+if (Test-Path $lock) {
+  if (((Get-Date) - (Get-Item $lock).LastWriteTime).TotalMinutes -lt 20) { exit 0 }
+}
+Set-Content -Path $lock -Value $PID
+try {
+  Log '--- run ---'
+  & powershell.exe -NoProfile -ExecutionPolicy Bypass -File (Join-Path $root 'now-playing.ps1') *>> $log
+
+  $changed = git -C $repo status --porcelain -- README.md profile/cover.svg profile/mobile.svg profile/state.json 2>> $log
+  Log ('status: ' + (($changed -join ' | ')))
+
+  if (-not $changed) { Log 'no changes'; exit 0 }
+
+  $lastPush = git -C $repo log -1 --format=%ct --grep '^Now playing:' 2>> $log
+  if ($lastPush) {
+    $age = ((Get-Date).ToUniversalTime() - [DateTimeOffset]::FromUnixTimeSeconds([long]$lastPush).UtcDateTime).TotalMinutes
+    if ($age -lt $PushCooldownMinutes) {
+      Log ("cooldown: {0:N0} min left, changes kept" -f ($PushCooldownMinutes - $age))
+      exit 0
+    }
+  }
+
+  $track = (Get-Content (Join-Path $root 'state.json') -Raw | ConvertFrom-Json).track
+  $msg = if ($track) { "Now playing: $($track.artist) - $($track.title)" } else { 'Now playing: idle' }
+  git -C $repo add -- README.md profile/cover.svg profile/mobile.svg profile/state.json *>> $log
+  git -C $repo commit -m $msg *>> $log
+  Log ("commit exit: $LASTEXITCODE")
+  git -C $repo push *>> $log
+  Log ("push exit: $LASTEXITCODE")
+  if ($LASTEXITCODE -ne 0) {
+    git -C $repo pull --rebase --autostash *>> $log
+    git -C $repo push *>> $log
+    Log ("retry push exit: $LASTEXITCODE")
+  }
+} finally {
+  Remove-Item $lock -ErrorAction SilentlyContinue
+}
