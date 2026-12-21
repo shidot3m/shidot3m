@@ -79,9 +79,9 @@ function Publish($track, [bool]$refresh) {
       if ($LASTEXITCODE -ne 0) { Log 'refresh failed, rebuilding with cached data'; node profile/build.mjs *>> $log }
     } else { node profile/build.mjs *>> $log }
     if ($LASTEXITCODE -ne 0) { Log 'build failed'; return $false }
-    $changed = git status --porcelain -- profile/cover.svg profile/mobile.svg profile/state.json
-    if (-not $changed) { Log 'no widget changes'; return $true }
-    git add -- profile/cover.svg profile/mobile.svg profile/state.json *>> $log
+    git add -f -- profile/cover.svg profile/mobile.svg profile/state.json *>> $log
+    git diff --cached --quiet
+    if ($LASTEXITCODE -eq 0) { Log 'no widget changes'; return $true }
     git commit -m ("Widget " + (Get-Date -Format 'yyyy-MM-dd HH:mm:ss')) *>> $log
     git push --force origin widget *>> $log
     if ($LASTEXITCODE -ne 0) { Log 'push failed'; return $false }
