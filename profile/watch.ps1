@@ -39,19 +39,24 @@ function Get-Track {
 
 function Stamp {
   if (-not $env:GH_TOKEN) { return }
-  $api = 'repos/shidot3m/shidot3m/contents/README.md'
+  $api = 'https://api.github.com/repos/shidot3m/shidot3m/contents/README.md'
+  $headers = @{ Authorization = "Bearer $env:GH_TOKEN"; 'User-Agent' = 'shidot3m-profile'; Accept = 'application/vnd.github+json' }
   for ($try = 1; $try -le 3; $try++) {
     try {
-      $meta = gh api $api 2>> $log | ConvertFrom-Json
-      if (-not $meta -or -not $meta.content) { Log "readme stamp: empty response, retry $try"; Start-Sleep -Seconds 3; continue }
+      $meta = Invoke-RestMethod -Uri $api -Headers $headers
+      if (-not $meta.content) { Log "readme stamp: empty response, retry $try"; Start-Sleep -Seconds 3; continue }
       $content = [Text.Encoding]::UTF8.GetString([Convert]::FromBase64String(($meta.content -replace '\s','')))
       $stamp = [DateTimeOffset]::UtcNow.ToUnixTimeSeconds()
       $updated = [regex]::Replace($content, '(cover|mobile)\.svg(\?v=[0-9a-z]+)?', '$1.svg?v=' + $stamp)
       if ($updated -eq $content) { return }
-      $b64 = [Convert]::ToBase64String([Text.Encoding]::UTF8.GetBytes($updated))
-      gh api -X PUT $api -f message="Stamp widget $stamp [skip ci]" -f content=$b64 -f sha=$meta.sha *>> $log
-      if ($LASTEXITCODE -eq 0) { Log "readme stamped: $stamp"; return }
-      Log "readme stamp rejected, retry $try"
+      $body = @{
+        message = "Stamp widget $stamp [skip ci]"
+        content = [Convert]::ToBase64String([Text.Encoding]::UTF8.GetBytes($updated))
+        sha = $meta.sha
+      } | ConvertTo-Json
+      Invoke-RestMethod -Method Put -Uri $api -Headers $headers -Body $body -ContentType 'application/json' | Out-Null
+      Log "readme stamped: $stamp"
+      return
     } catch { Log ('readme stamp error: ' + $_.Exception.Message) }
     Start-Sleep -Seconds 3
   }

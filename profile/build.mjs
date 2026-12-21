@@ -26,8 +26,10 @@ const {state,failures}=process.argv.includes('--refresh')?await update(old, proc
 const desktop=design(cfg,state);
 const mobile=design(cfg,state,true);
 const alt=['shidot3m',cfg.stack.join(', '),cfg.telegram?'Telegram':''].filter(Boolean).join(' — ').replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+const stamp=(existing.match(/\.svg\?v=([0-9a-z]+)/)||[])[1];
+const suffix=stamp?'?v='+stamp:'';
 const widget='https://raw.githubusercontent.com/shidot3m/shidot3m/widget/profile/';
-const banner='<picture>\n  <source media="(max-width: 700px)" srcset="'+widget+'mobile.svg">\n  <img src="'+widget+'cover.svg" width="100%" alt="'+alt+'">\n</picture>';
+const banner='<picture>\n  <source media="(max-width: 700px)" srcset="'+widget+'mobile.svg'+suffix+'">\n  <img src="'+widget+'cover.svg'+suffix+'" width="100%" alt="'+alt+'">\n</picture>';
 const header=banner;
 const projectNames=state.projects&&state.projects.length?state.projects:cfg.projects;
 const links=projectNames.map(name=>{if(!/^[A-Za-z0-9_.-]+$/.test(name))throw new Error('Invalid repository name');return '['+name+'](https://github.com/shidot3m/'+name+')'});
