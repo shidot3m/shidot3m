@@ -1,0 +1,20 @@
+{
+  "links": [
+    { "label": "Telegram", "value": "@t3mcode" },
+    { "label": "GitHub", "value": "shidot3m" },
+    { "label": "aniplayer", "value": "windows anime player" }
+  ],
+  "stack": [
+    "Rust · Tauri · GPUI · React",
+    "Python · Machine Learning",
+    "Prompt Engineering · Agent Skills",
+    "MCP · Agent Harnesses"
+  ],
+  "projects": ["aniplayer"],
+  "excludeProjects": ["tenselab"],
+  "music": {
+    "title": "sorry mom, i'm making breakcore xd",
+    "artist": "usedcvnt"
+  },
+  "telegram": "https://t.me/t3mcode"
+}
