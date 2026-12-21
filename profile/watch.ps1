@@ -11,7 +11,7 @@ $refreshHours = 6
 
 function Log([string]$m) { "$(Get-Date -Format 'yyyy-MM-dd HH:mm:ss') $m" | Out-File -FilePath $log -Append -Encoding utf8 }
 
-$other = Get-CimInstance Win32_Process -Filter "Name='powershell.exe'" | Where-Object { $_.ProcessId -ne $PID -and $_.CommandLine -match 'watch\.ps1' }
+$other = Get-CimInstance Win32_Process -Filter "Name='powershell.exe'" | Where-Object { $_.ProcessId -ne $PID -and $_.CommandLine -match 'watch\.ps1' -and ((Get-Date) - $_.CreationDate).TotalSeconds -gt 30 }
 if ($other) { Log 'another watcher is running, exiting'; exit 0 }
 
 Add-Type -AssemblyName System.Runtime.WindowsRuntime
