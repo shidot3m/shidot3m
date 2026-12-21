@@ -4,7 +4,7 @@ param([switch]$Once)
 # Started at logon by Task Scheduler through run-hidden.vbs.
 $ErrorActionPreference = 'Continue'
 $root = Split-Path -Parent $MyInvocation.MyCommand.Path
-$widget = 'E:\Coding\shidot3m-widget'
+$repo = Split-Path -Parent $root
 $log = Join-Path $env:TEMP 'shidot3m-watch.log'
 $pollSeconds = 10
 $refreshHours = 6
@@ -64,32 +64,64 @@ function Stamp {
 }
 
 function Publish($track, [bool]$refresh) {
-  if (-not (Test-Path (Join-Path $widget '.git'))) { Log "widget worktree missing: $widget"; return $false }
-  git -C $widget fetch origin main *>> $log
-  if ($LASTEXITCODE -ne 0) { Log 'fetch failed'; return $false }
-  git -C $widget reset --hard origin/main *>> $log
-  if ($LASTEXITCODE -ne 0) { Log 'reset failed'; return $false }
-
-  Push-Location $widget
+  $tmp = Join-Path $env:TEMP 'shidot3m-build'
+  $tar = Join-Path $env:TEMP 'shidot3m-main.tar'
   try {
-    if ($track) { node profile/set-track.mjs $track.title $track.artist *>> $log }
-    else { node profile/set-track.mjs *>> $log }
-    if ($refresh) {
-      node profile/build.mjs --refresh *>> $log
-      if ($LASTEXITCODE -ne 0) { Log 'refresh failed, rebuilding with cached data'; node profile/build.mjs *>> $log }
-    } else { node profile/build.mjs *>> $log }
-    if ($LASTEXITCODE -ne 0) { Log 'build failed'; return $false }
-    git add -f -- profile/cover.svg profile/mobile.svg profile/state.json *>> $log
-    git diff --cached --quiet
-    if ($LASTEXITCODE -eq 0) { Log 'no widget changes'; return $true }
-    git commit -m ("Widget " + (Get-Date -Format 'yyyy-MM-dd HH:mm:ss')) *>> $log
-    git push --force origin widget *>> $log
-    if ($LASTEXITCODE -ne 0) { Log 'push failed'; return $false }
+    git -C $repo fetch origin main *>> $log
+    if ($LASTEXITCODE -ne 0) { Log 'fetch failed'; return $false }
+
+    if (Test-Path $tmp) { Remove-Item -Recurse -Force $tmp }
+    New-Item -ItemType Directory -Path $tmp | Out-Null
+    git -C $repo archive -o $tar origin/main *>> $log
+    if ($LASTEXITCODE -ne 0) { Log 'archive failed'; return $false }
+    tar -xf $tar -C $tmp *>> $log
+    if ($LASTEXITCODE -ne 0) { Log 'extract failed'; return $false }
+
+    Push-Location $tmp
+    try {
+      if ($track) { node profile/set-track.mjs $track.title $track.artist *>> $log }
+      else { node profile/set-track.mjs *>> $log }
+      if ($refresh) {
+        node profile/build.mjs --refresh *>> $log
+        if ($LASTEXITCODE -ne 0) { Log 'refresh failed, rebuilding with cached data'; node profile/build.mjs *>> $log }
+      } else { node profile/build.mjs *>> $log }
+      if ($LASTEXITCODE -ne 0) { Log 'build failed'; return $false }
+    } finally { Pop-Location }
+
+    $cover = git -C $repo hash-object -w "$tmp\profile\cover.svg"
+    $mobile = git -C $repo hash-object -w "$tmp\profile\mobile.svg"
+    $state = git -C $repo hash-object -w "$tmp\profile\state.json"
+    if (-not $cover -or -not $mobile -or -not $state) { Log 'hash-object failed'; return $false }
+
+    $index = Join-Path $env:TEMP 'shidot3m-widget.index'
+    Remove-Item $index -Force -ErrorAction SilentlyContinue
+    $oldIndex = $env:GIT_INDEX_FILE
+    $env:GIT_INDEX_FILE = $index
+    try {
+      git -C $repo read-tree origin/main *>> $log
+      if ($LASTEXITCODE -ne 0) { Log 'read-tree failed'; return $false }
+      git -C $repo update-index --add --cacheinfo 100644 $cover profile/cover.svg *>> $log
+      git -C $repo update-index --add --cacheinfo 100644 $mobile profile/mobile.svg *>> $log
+      git -C $repo update-index --add --cacheinfo 100644 $state profile/state.json *>> $log
+      $tree = git -C $repo write-tree
+      if (-not $tree) { Log 'write-tree failed'; return $false }
+      $parent = git -C $repo rev-parse origin/main
+      $commit = git -C $repo commit-tree $tree -p $parent -m ("Widget " + (Get-Date -Format 'yyyy-MM-dd HH:mm:ss'))
+      if (-not $commit) { Log 'commit-tree failed'; return $false }
+      git -C $repo push --force origin "$($commit):widget" *>> $log
+      if ($LASTEXITCODE -ne 0) { Log 'push failed'; return $false }
+    } finally {
+      if ($oldIndex) { $env:GIT_INDEX_FILE = $oldIndex } else { Remove-Item Env:\GIT_INDEX_FILE -ErrorAction SilentlyContinue }
+      Remove-Item $index -Force -ErrorAction SilentlyContinue
+    }
+
     $what = if ($track) { "$($track.artist) - $($track.title)" } else { 'idle' }
     Log "published: $what"
     Stamp
     return $true
-  } finally { Pop-Location }
+  } finally {
+    Remove-Item $tmp,$tar -Recurse -Force -ErrorAction SilentlyContinue
+  }
 }
 
 $gh = Get-Command gh -ErrorAction SilentlyContinue
