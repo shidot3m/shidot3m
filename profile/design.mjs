@@ -51,12 +51,16 @@ function projects(config,state,w) {
   const list=((state.projects&&state.projects.length)?state.projects:config.projects).slice(0,3);
   const head=heading('PROJECTS',w);
   if(!list.length) return head;
-  const size=fit(list[0],47,w*.9);
-  let out=head+text(0,62,list[0],size,{font:serif,italic:true,spacing:-1.3})+star(estimate(list[0])*size+18,47,13);
-  list.slice(1).forEach((name,i)=>{
-    out+=text(0,96+i*28,name,fit(name,24,w*.7),{font:serif,italic:true,spacing:-.6,fill:dim});
-  });
-  return out;
+  if(list.length===1) {
+    const size=fit(list[0],47,w*.9);
+    return head+text(0,62,list[0],size,{font:serif,italic:true,spacing:-1.3})+star(estimate(list[0])*size+18,47,13);
+  }
+  const size=Math.min(...list.map(name=>fit(name,38,w*.78)),84/((list.length-1)*1.15+1.05));
+  const gap=size*1.15, first=18+size*.8;
+  return head+list.map((name,i)=>{
+    const y=first+i*gap;
+    return text(0,y,name,size,{font:serif,italic:true,spacing:-1})+star(estimate(name)*size+size*.38,y-size*.32,size*.27);
+  }).join('');
 }
 function activity(a,w){
   const date=new Date(a.asOf+'T00:00:00Z').toLocaleDateString('en-GB',{day:'2-digit',month:'short',timeZone:'UTC'}).toUpperCase();
@@ -91,7 +95,7 @@ export function design(c,state,mobile=false) {
   const content=mobile?[
     group('links',42,250,links(c,418),1.24),
     group('stack',42,505,stack(c,418),1.32),
-    group('projects',42,780,projects(c,state,440),1.25),
+    group('projects',42,766,projects(c,state,440),1.25),
     group('activity',42,920,activity(state.activity,440),1.25),
     group('music',42,1120,music(song,440),1.25)
   ]:[
