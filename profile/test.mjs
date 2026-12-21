@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {activityFromCalendar,fetchActivity,fetchSong,update} from './data.mjs';
 import {design} from './design.mjs';
+import {banner} from './banner.mjs';
 const config=JSON.parse(readFileSync(new URL('config.json',import.meta.url)));
 const state=JSON.parse(readFileSync(new URL('state.json',import.meta.url)));
 const date=new Date('2026-12-06T14:00:00Z');
@@ -10,6 +11,12 @@ const calendar=(counts)=>({totalContributions: counts.reduce((x,y)=>x+y,0),weeks
 const github={data:{user:{contributionsCollection:{contributionCalendar:calendar([3,5,0,1,1,1])},repositories:{nodes:[{name:'shidot3m',isFork:false},{name:'aniplayer',isFork:false},{name:'tenselab',isFork:true}]}}}};
 const lastfm={toptracks:{track:[{name:'a & b',artist:{name:'<test>'}}]}};
 const reply=body=>({ok:true,json:async()=>body});
+test('a profile refresh keeps both image URLs pinned to the published track',()=>{
+  const initial=banner('','demo');
+  assert.equal(initial.match(/\/widget\/profile\//g).length,2);
+  const pinned=initial.replaceAll('/widget/','/'+'a'.repeat(40)+'/');
+  assert.equal(banner(pinned,'updated'),pinned.replace('demo','updated'));
+});
 test('Streak ending yesterday is still current',()=>{
   const a=activityFromCalendar(calendar([1,1,1,0,2,0]),date);
   assert.deepEqual([a.total,a.current,a.best],[5,1,3]);

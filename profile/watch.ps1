@@ -37,8 +37,8 @@ function Get-Track {
   return [pscustomobject]@{ title = $props.Title; artist = $props.Artist }
 }
 
-function Stamp {
-  if (-not $env:GH_TOKEN) { return }
+function Stamp([string]$revision) {
+  if (-not $env:GH_TOKEN -or $revision -notmatch '^[0-9a-f]{40}$') { return $false }
   $api = 'https://api.github.com/repos/shidot3m/shidot3m/contents/README.md'
   $headers = @{ Authorization = "Bearer $env:GH_TOKEN"; 'User-Agent' = 'shidot3m-profile'; Accept = 'application/vnd.github+json' }
   for ($try = 1; $try -le 3; $try++) {
@@ -46,21 +46,27 @@ function Stamp {
       $meta = Invoke-RestMethod -Uri $api -Headers $headers
       if (-not $meta.content) { Log "readme stamp: empty response, retry $try"; Start-Sleep -Seconds 3; continue }
       $content = [Text.Encoding]::UTF8.GetString([Convert]::FromBase64String(($meta.content -replace '\s','')))
-      $stamp = [DateTimeOffset]::UtcNow.ToUnixTimeSeconds()
-      $updated = [regex]::Replace($content, '(cover|mobile)\.svg(\?v=[0-9a-z]+)?', '$1.svg?v=' + $stamp)
-      if ($updated -eq $content) { return }
+      # Raw content caches can ignore a query string. Pin both images to the published tree.
+      $prefix = 'https://raw.githubusercontent.com/shidot3m/shidot3m/'
+      $pattern = [regex]::Escape($prefix) + '(?:widget|[0-9a-f]{40})/profile/(cover|mobile)\.svg(?:\?v=[0-9a-z]+)?'
+      $updated = [regex]::Replace($content, $pattern, $prefix + $revision + '/profile/$1.svg')
+      foreach ($image in 'cover', 'mobile') {
+        if (-not $updated.Contains("$prefix$revision/profile/$image.svg")) { throw "Missing $image in profile README" }
+      }
+      if ($updated -eq $content) { return $true }
       $body = @{
-        message = "Stamp widget $stamp [skip ci]"
+        message = "Stamp widget $($revision.Substring(0, 10)) [skip ci]"
         content = [Convert]::ToBase64String([Text.Encoding]::UTF8.GetBytes($updated))
         sha = $meta.sha
       } | ConvertTo-Json
       Invoke-RestMethod -Method Put -Uri $api -Headers $headers -Body $body -ContentType 'application/json' | Out-Null
-      Log "readme stamped: $stamp"
-      return
+      Log "readme stamped: $revision"
+      return $true
     } catch { Log ('readme stamp error: ' + $_.Exception.Message) }
     Start-Sleep -Seconds 3
   }
   Log 'readme stamp failed'
+  return $false
 }
 
 function Publish($track, [bool]$refresh) {
@@ -117,8 +123,7 @@ function Publish($track, [bool]$refresh) {
 
     $what = if ($track) { "$($track.artist) - $($track.title)" } else { 'idle' }
     Log "published: $what"
-    Stamp
-    return $true
+    return (Stamp $commit)
   } finally {
     Remove-Item $tmp,$tar -Recurse -Force -ErrorAction SilentlyContinue
   }
