@@ -31,7 +31,7 @@ jobs:
         run: node profile/build.mjs --refresh
       - name: Publish only changed files
         run: |
-          git add -- profile/cover.svg profile/mobile.svg profile/state.json README.md
+          git add -- profile/state.json README.md
           if git diff --cached --quiet; then exit 0; fi
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
