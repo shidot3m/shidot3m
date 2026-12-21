@@ -1,4 +1,7 @@
 import {readFileSync} from 'node:fs';
+import {portrait} from './portrait.mjs';
+import {shore} from './shore.mjs';
+import {petals} from './petals.mjs';
 
 const black='#121110', dim='#4d4945';
 const sans="Arial, Helvetica, 'Liberation Sans', sans-serif";
@@ -84,8 +87,7 @@ export function design(c,state,mobile=false) {
   const [width,height]=mobile?[636,1540]:[1086,1448];
   const illustration=mobile
     ?'<image width="'+width+'" height="212" xlink:href="data:image/jpeg;base64,'+base64('header-ink.jpg')+'"/>'
-    :'<image width="'+width+'" height="'+height+'" xlink:href="data:image/jpeg;base64,'+base64('background.jpg')+'"/>'+
-     '<image width="'+width+'" height="'+height+'" xlink:href="data:image/webp;base64,'+base64('character.webp')+'"/>';
+    :shore(base64('background.jpg'))+petals(portrait(base64('character.webp')));
   const content=mobile?[
     group('links',42,250,links(c,418),1.24),
     group('stack',42,505,stack(c,418),1.32),
@@ -102,6 +104,7 @@ export function design(c,state,mobile=false) {
   return '<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" role="img" width="'+width+'" height="'+height+'" viewBox="0 0 '+width+' '+height+'" fill="'+black+'">\n'+
     '<title>shidot3m</title>\n<desc>'+esc(c.stack.join(' · ')+' · '+(song?song.artist+' — '+song.title:'nothing playing'))+'</desc>\n'+
     '<rect width="100%" height="100%" fill="#f4f0e9"/>\n'+
-    '<style>@keyframes shido-spin{to{transform:rotate(360deg)}}.spin{transform-origin:0 0;animation:shido-spin 7s linear infinite}@media (prefers-reduced-motion:reduce){.spin{animation:none}}</style>\n'+
+    '<style>@keyframes shido-spin{to{transform:rotate(360deg)}}.spin{transform-origin:0 0;animation:shido-spin 7s linear infinite}'+
+    '@media (prefers-reduced-motion:reduce){svg *{animation:none!important}}</style>\n'+
     illustration+'\n'+content.join('\n')+'\n</svg>\n';
 }

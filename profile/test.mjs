@@ -58,3 +58,32 @@ test('SVGs are self-contained and escaped, including external text',()=>{
     assert.equal(art,design(config,{...state,track:{title:'a & b',artist:'<test>'}},mobile));
   }
 });
+
+test('desktop motion shares the print and portrait, mobile keeps the header alone',()=>{
+  const desktop=design(config,state);
+  const mobile=design(config,state,true);
+  for(const name of ['breathe','blink','lash','breeze','wisps','hem','swing','coast','breaker','drift']) {
+    assert.ok(desktop.includes('animation:'+name+' '),name);
+    assert.ok(!mobile.includes('animation:'+name+' '),name);
+  }
+  assert.equal(desktop.match(/data:image\/jpeg/g).length,1);
+  assert.equal(desktop.match(/data:image\/webp/g).length,1);
+  assert.equal(mobile.match(/data:image\//g).length,1);
+  assert.doesNotMatch(mobile,/data:image\/webp|class="character"/);
+});
+
+test('all SVG layers resolve locally and respect reduced motion',()=>{
+  for(const mobile of [false,true]) {
+    const art=design(config,state,mobile);
+    const ids=Array.from(art.matchAll(/\bid="([^"]+)"/g),match=>match[1]);
+    const defined=new Set(ids);
+    assert.equal(ids.length,defined.size);
+    for(const [,id] of art.matchAll(/(?:xlink:href="#|url\(#)([\w-]+)/g)) {
+      assert.ok(defined.has(id),'Missing SVG target '+id);
+    }
+    for(const [,name] of art.matchAll(/animation:([\w-]+) /g)) {
+      assert.ok(art.includes('@keyframes '+name+'{'),'Missing animation '+name);
+    }
+    assert.match(art,/@media [(]prefers-reduced-motion:reduce[)]{svg [*]{animation:none!important}}/);
+  }
+});
