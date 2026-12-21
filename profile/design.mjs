@@ -62,20 +62,25 @@ function activity(a,w){
     values.map((n,i)=>text(xs[i],88,n,Math.min(64,(i===0?228:163)/String(n).length),{font:serif,italic:true,spacing:-1.9,anchor:'middle'})+
     text(xs[i],123,labels[i],22,{anchor:'middle',fill:dim,spacing:-.4})).join('');
 }
-function record(){
+function record(spinning=true){
   let grooves='';
   for(let i=24;i<54;i+=3.8)grooves+='<circle r="'+i+'" fill="none" stroke="#52504c" stroke-width=".92"/>';
-  return '<g transform="translate(57 91)"><g class="spin"><circle r="55"/>'+grooves+
+  return '<g transform="translate(57 91)"><g class="'+(spinning?'spin':'')+'"><circle r="55"/>'+grooves+
     '<path d="M-47 -23 A52 52 0 0 1 -19 -48 L-9 -22 A24 24 0 0 0 -21 -10Z M47 23 A52 52 0 0 1 19 48 L9 22 A24 24 0 0 0 21 10Z" fill="#ffffff" opacity=".14"/>'+
     '<circle r="19.8" fill="#f3efe8"/>'+star(0,0,13)+'<circle cx="9" cy="-7" r="1.8" fill="#121110"/><circle r="2" fill="#f3efe8"/></g></g>';
 }
 function music(song,w){
+  if(!song){
+    return heading('NOW PLAYING',w,'YANDEX MUSIC')+record(false)+
+      text(132,80,'nothing playing',25,{weight:600,spacing:-.55})+
+      text(132,119,'тишина',23,{fill:dim});
+  }
   const rows=wrapTitle(song.title,(w-128)/24.5);
   return heading('NOW PLAYING',w,'YANDEX MUSIC')+record()+rows.map((s,i)=>text(132,(rows.length===2?64:80)+i*31,s,fit(s,25,w-132),{weight:600,spacing:-.55})).join('')+
     text(132,rows.length===2?133:119,short(song.artist,(w-132)/23),23,{fill:dim});
 }
 export function design(c,state,mobile=false) {
-  const song=state.track||c.music;
+  const song=state.track;
   const [width,height]=mobile?[636,1540]:[1086,1448];
   const illustration=mobile
     ?'<image width="'+width+'" height="212" xlink:href="data:image/jpeg;base64,'+base64('header-ink.jpg')+'"/>'
@@ -95,7 +100,7 @@ export function design(c,state,mobile=false) {
     group('music',45,1006,music(song,490))
   ];
   return '<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" role="img" width="'+width+'" height="'+height+'" viewBox="0 0 '+width+' '+height+'" fill="'+black+'">\n'+
-    '<title>shidot3m</title>\n<desc>'+esc(c.stack.join(' · ')+' · '+song.artist+' — '+song.title)+'</desc>\n'+
+    '<title>shidot3m</title>\n<desc>'+esc(c.stack.join(' · ')+' · '+(song?song.artist+' — '+song.title:'nothing playing'))+'</desc>\n'+
     '<rect width="100%" height="100%" fill="#f4f0e9"/>\n'+
     '<style>@keyframes shido-spin{to{transform:rotate(360deg)}}.spin{transform-origin:0 0;animation:shido-spin 7s linear infinite}@media (prefers-reduced-motion:reduce){.spin{animation:none}}</style>\n'+
     illustration+'\n'+content.join('\n')+'\n</svg>\n';

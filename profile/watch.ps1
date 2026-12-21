@@ -37,6 +37,22 @@ function Get-Track {
   return [pscustomobject]@{ title = $props.Title; artist = $props.Artist }
 }
 
+function Stamp {
+  if (-not $env:GH_TOKEN) { return }
+  $api = 'repos/shidot3m/shidot3m/contents/README.md'
+  try {
+    $meta = gh api $api 2>> $log | ConvertFrom-Json
+    if (-not $meta -or -not $meta.content) { return }
+    $content = [Text.Encoding]::UTF8.GetString([Convert]::FromBase64String(($meta.content -replace '\s','')))
+    $stamp = [DateTimeOffset]::UtcNow.ToUnixTimeSeconds()
+    $updated = [regex]::Replace($content, '(cover|mobile)\.svg(\?v=[0-9a-z]+)?', '$1.svg?v=' + $stamp)
+    if ($updated -eq $content) { return }
+    $b64 = [Convert]::ToBase64String([Text.Encoding]::UTF8.GetBytes($updated))
+    gh api -X PUT $api -f message="Stamp widget $stamp [skip ci]" -f content=$b64 -f sha=$meta.sha *>> $log
+    if ($LASTEXITCODE -eq 0) { Log "readme stamped: $stamp" } else { Log 'readme stamp failed' }
+  } catch { Log ('readme stamp error: ' + $_.Exception.Message) }
+}
+
 function Publish($track, [bool]$refresh) {
   if (-not (Test-Path (Join-Path $widget '.git'))) { Log "widget worktree missing: $widget"; return $false }
   git -C $widget fetch origin main *>> $log
@@ -61,6 +77,7 @@ function Publish($track, [bool]$refresh) {
     if ($LASTEXITCODE -ne 0) { Log 'push failed'; return $false }
     $what = if ($track) { "$($track.artist) - $($track.title)" } else { 'idle' }
     Log "published: $what"
+    Stamp
     return $true
   } finally { Pop-Location }
 }
