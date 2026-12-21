@@ -15,6 +15,16 @@ if (Test-Path $lock) {
 }
 Set-Content -Path $lock -Value $PID
 try {
+  # recover from a crash or reboot in the middle of a rebase
+  if ((Test-Path (Join-Path $repo '.git\rebase-merge')) -or (Test-Path (Join-Path $repo '.git\rebase-apply'))) {
+    git -C $repo rebase --abort *>> $log
+    Log 'aborted stale rebase'
+  }
+  $branch = git -C $repo rev-parse --abbrev-ref HEAD 2>> $log
+  if ($branch -ne 'main') {
+    git -C $repo checkout main *>> $log
+    Log "checked out main (was $branch)"
+  }
   & powershell.exe -NoProfile -ExecutionPolicy Bypass -File (Join-Path $root 'now-playing.ps1') *>> $log
 
   $changed = git -C $repo status --porcelain -- README.md profile/cover.svg profile/mobile.svg profile/state.json 2>> $log
@@ -37,6 +47,7 @@ try {
   if ($LASTEXITCODE -ne 0) {
     Log 'push rejected, reconciling with origin'
     git -C $repo fetch origin *>> $log
+    if ($LASTEXITCODE -ne 0) { Log 'offline: fetch failed, retry next run'; exit 0 }
     git -C $repo rebase origin/main *>> $log
     if ($LASTEXITCODE -ne 0) {
       git -C $repo rebase --abort *>> $log

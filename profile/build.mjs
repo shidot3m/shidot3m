@@ -29,9 +29,10 @@ const mobile=design(cfg,state,true);
 const alt=['shidot3m',cfg.stack.join(', '),cfg.telegram?'Telegram':''].filter(Boolean).join(' — ').replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
 const version=createHash('sha1').update(desktop+mobile).digest('hex').slice(0,8);
 const banner='<picture>\n  <source media="(max-width: 700px)" srcset="./profile/mobile.svg?v='+version+'">\n  <img src="./profile/cover.svg?v='+version+'" width="100%" alt="'+alt+'">\n</picture>';
-const header=cfg.telegram?'<a href="'+cfg.telegram+'">\n'+banner+'\n</a>':banner;
+const header=banner;
 const projectNames=state.projects&&state.projects.length?state.projects:cfg.projects;
 const links=projectNames.map(name=>{if(!/^[A-Za-z0-9_.-]+$/.test(name))throw new Error('Invalid repository name');return '['+name+'](https://github.com/shidot3m/'+name+')'});
+links.unshift('[GitHub](https://github.com/shidot3m)');
 if (cfg.telegram) links.push('[Telegram ↗]('+cfg.telegram+')');
 const md=marker+'\n'+header+'\n\n'+links.join('  ·  ')+'\n<!-- /shidot3m cover -->';
 if(apply && existing.length && start===-1){
