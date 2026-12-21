@@ -48,7 +48,10 @@ function Publish($track, [bool]$refresh) {
   try {
     if ($track) { node profile/set-track.mjs $track.title $track.artist *>> $log }
     else { node profile/set-track.mjs *>> $log }
-    if ($refresh) { node profile/build.mjs --refresh *>> $log } else { node profile/build.mjs *>> $log }
+    if ($refresh) {
+      node profile/build.mjs --refresh *>> $log
+      if ($LASTEXITCODE -ne 0) { Log 'refresh failed, rebuilding with cached data'; node profile/build.mjs *>> $log }
+    } else { node profile/build.mjs *>> $log }
     if ($LASTEXITCODE -ne 0) { Log 'build failed'; return $false }
     $changed = git status --porcelain -- profile/cover.svg profile/mobile.svg profile/state.json
     if (-not $changed) { Log 'no widget changes'; return $true }
@@ -66,13 +69,15 @@ $gh = Get-Command gh -ErrorAction SilentlyContinue
 if ($gh) { $env:GH_TOKEN = (& gh auth token) }
 $lastKey = $null
 $lastRefresh = [datetime]::MinValue
+$lastRefreshTry = [datetime]::MinValue
 $first = $true
 Log 'watcher started'
 while ($true) {
   try {
     $track = Get-Track
     $key = if ($track) { "$($track.artist)|$($track.title)" } else { '' }
-    $refresh = ((Get-Date) - $lastRefresh).TotalHours -ge $refreshHours
+    $refresh = ((Get-Date) - $lastRefresh).TotalHours -ge $refreshHours -and ((Get-Date) - $lastRefreshTry).TotalMinutes -ge 5
+    if ($refresh) { $lastRefreshTry = Get-Date }
     if ($first -or $key -ne $lastKey -or $refresh) {
       if (Publish $track $refresh) {
         $lastKey = $key
