@@ -36,6 +36,14 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git commit -m "Refresh profile widgets"
+          if git push; then exit 0; fi
+
+          # The desktop watcher can stamp the README while the job runs.
+          # Replay only on a fast-forward that left the renderer and its inputs intact.
+          git fetch --no-tags origin "$GITHUB_REF_NAME"
+          git merge-base --is-ancestor "$GITHUB_SHA" FETCH_HEAD
+          git diff --quiet "$GITHUB_SHA" FETCH_HEAD -- profile/ .github/workflows/shidot3m-profile.yml
+          git rebase FETCH_HEAD
           git push
       - name: Report unavailable data sources
         if: steps.widgets.outputs.stale == 'yes'
