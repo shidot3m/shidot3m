@@ -6,7 +6,10 @@
     "asOf": "2026-12-21",
     "source": "github"
   },
-  "track": null,
+  "track": {
+    "title": "SPIDER - GYPSY WOMAN (SLOWER + PHONK)",
+    "artist": "†SPIDER†"
+  },
   "projects": [
     "aniplayer"
   ]
