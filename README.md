@@ -1,7 +1,7 @@
 <!-- shidot3m cover -->
 <picture>
-  <source media="(max-width: 700px)" srcset="https://raw.githubusercontent.com/shidot3m/shidot3m/74b6b32cc3add0fa2b9f13059244c691108923e0/profile/mobile.svg">
-  <img src="https://raw.githubusercontent.com/shidot3m/shidot3m/74b6b32cc3add0fa2b9f13059244c691108923e0/profile/cover.svg" width="100%" alt="shidot3m — Rust · Tauri · GPUI · React, Python · Machine Learning, Prompt Engineering · Agent Skills, MCP · Agent Harnesses — Telegram">
+  <source media="(max-width: 700px)" srcset="https://raw.githubusercontent.com/shidot3m/shidot3m/6a3cc11bdbbbad4537a802eb01b022eca8917f79/profile/mobile.svg">
+  <img src="https://raw.githubusercontent.com/shidot3m/shidot3m/6a3cc11bdbbbad4537a802eb01b022eca8917f79/profile/cover.svg" width="100%" alt="shidot3m — Rust · Tauri · GPUI · React, Python · Machine Learning, Prompt Engineering · Agent Skills, MCP · Agent Harnesses — Telegram">
 </picture>
 
 [GitHub](https://github.com/shidot3m)  ·  [aniplayer](https://github.com/shidot3m/aniplayer)  ·  [filter4k](https://github.com/shidot3m/filter4k)  ·  [Telegram ↗](https://t.me/t3mcode)
