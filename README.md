@@ -4,5 +4,5 @@
   <img src="https://raw.githubusercontent.com/shidot3m/shidot3m/c69a5164272c73c92fc1d49e21a620168f421b40/profile/cover.svg" width="100%" alt="shidot3m — Rust · Tauri · GPUI · React, Python · Machine Learning, Prompt Engineering · Agent Skills, MCP · Agent Harnesses — Telegram">
 </picture>
 
-[GitHub](https://github.com/shidot3m)  ·  [aniplayer](https://github.com/shidot3m/aniplayer)  ·  [filter4k](https://github.com/shidot3m/filter4k)  ·  [Telegram ↗](https://t.me/t3mcode)
+[GitHub](https://github.com/shidot3m)  ·  [aniplayer](https://github.com/shidot3m/aniplayer)  ·  [filter4k](https://github.com/shidot3m/filter4k)  ·  [mitre-apt29-attack-graph-dataset](https://github.com/shidot3m/mitre-apt29-attack-graph-dataset)  ·  [Telegram ↗](https://t.me/t3mcode)
 <!-- /shidot3m cover -->

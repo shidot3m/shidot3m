@@ -1,9 +1,9 @@
 {
   "activity": {
-    "total": 1931,
-    "current": 7,
-    "best": 7,
-    "asOf": "2026-12-28",
+    "total": 1985,
+    "current": 8,
+    "best": 8,
+    "asOf": "2026-12-29",
     "source": "github"
   },
   "track": {
@@ -12,6 +12,7 @@
   },
   "projects": [
     "aniplayer",
-    "filter4k"
+    "filter4k",
+    "mitre-apt29-attack-graph-dataset"
   ]
 }
