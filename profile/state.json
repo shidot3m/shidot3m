@@ -1,15 +1,12 @@
 {
   "activity": {
-    "total": 2160,
+    "total": 2188,
     "current": 2,
     "best": 10,
     "asOf": "2027-01-02",
     "source": "github"
   },
-  "track": {
-    "title": "Headache (sped up)",
-    "artist": "ASAL"
-  },
+  "track": null,
   "projects": [
     "aniplayer",
     "filter4k",
